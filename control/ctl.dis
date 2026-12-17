@@ -1,0 +1,953 @@
+
+ctl.elf:     file format elf32-i386
+
+
+Disassembly of section .text:
+
+00000000 <ctl_main>:
+   0:	sub    esp,0x14
+   3:	push   0x40
+   5:	push   0x940
+   a:	call   7c8 <pc_process>
+   f:	add    esp,0x1c
+  12:	ret    
+
+00000013 <pc_log>:
+  13:	push   ebx
+  14:	mov    edx,DWORD PTR [esp+0x8]
+  18:	mov    cl,BYTE PTR [edx]
+  1a:	inc    edx
+  1b:	test   cl,cl
+  1d:	je     37 <pc_log+0x24>
+  1f:	mov    eax,ds:0xb20
+  24:	mov    ebx,eax
+  26:	inc    eax
+  27:	and    ebx,0x3f
+  2a:	mov    ds:0xb20,eax
+  2f:	mov    BYTE PTR [ebx+0xae0],cl
+  35:	jmp    18 <pc_log+0x5>
+  37:	pop    ebx
+  38:	ret    
+
+00000039 <pc_log_hex>:
+  39:	push   edi
+  3a:	push   esi
+  3b:	push   ebx
+  3c:	sub    esp,0xc
+  3f:	push   DWORD PTR [esp+0x1c]
+  43:	call   13 <pc_log>
+  48:	mov    edi,DWORD PTR ds:0xb20
+  4e:	add    esp,0x10
+  51:	mov    ecx,0x1c
+  56:	mov    ebx,edi
+  58:	mov    eax,DWORD PTR [esp+0x14]
+  5c:	shr    eax,cl
+  5e:	and    eax,0xf
+  61:	lea    esi,[eax+0x57]
+  64:	cmp    eax,0x9
+  67:	ja     6c <pc_log_hex+0x33>
+  69:	lea    esi,[eax+0x30]
+  6c:	mov    eax,ebx
+  6e:	mov    edx,esi
+  70:	sub    ecx,0x4
+  73:	inc    ebx
+  74:	and    eax,0x3f
+  77:	mov    BYTE PTR [eax+0xae0],dl
+  7d:	cmp    ecx,0xfffffffc
+  80:	jne    58 <pc_log_hex+0x1f>
+  82:	lea    edx,[edi+0x8]
+  85:	pop    ebx
+  86:	pop    esi
+  87:	mov    DWORD PTR ds:0xb20,edx
+  8d:	pop    edi
+  8e:	ret    
+
+0000008f <pc_ref_hdr>:
+  8f:	mov    eax,DWORD PTR [esp+0x4]
+  93:	add    eax,DWORD PTR [eax]
+  95:	ret    
+
+00000096 <pc_ref_tbl>:
+  96:	mov    eax,DWORD PTR [esp+0x4]
+  9a:	add    eax,DWORD PTR [eax]
+  9c:	ret    
+
+0000009d <pc_ref_spare>:
+  9d:	mov    eax,DWORD PTR [esp+0x4]
+  a1:	add    eax,DWORD PTR [eax]
+  a3:	ret    
+
+000000a4 <pc_hdr_version>:
+  a4:	mov    eax,DWORD PTR [esp+0x4]
+  a8:	mov    eax,DWORD PTR [eax+0x4]
+  ab:	ret    
+
+000000ac <pc_hdr_count>:
+  ac:	mov    eax,DWORD PTR [esp+0x4]
+  b0:	mov    eax,DWORD PTR [eax+0x8]
+  b3:	ret    
+
+000000b4 <pc_read_u16le>:
+  b4:	mov    eax,DWORD PTR [esp+0x4]
+  b8:	mov    ax,WORD PTR [eax]
+  bb:	ret    
+
+000000bc <pc_read_u32le>:
+  bc:	mov    eax,DWORD PTR [esp+0x4]
+  c0:	mov    eax,DWORD PTR [eax]
+  c2:	ret    
+
+000000c3 <pc_range_ok>:
+  c3:	mov    ecx,DWORD PTR [esp+0x4]
+  c7:	mov    edx,DWORD PTR [esp+0xc]
+  cb:	xor    eax,eax
+  cd:	cmp    ecx,edx
+  cf:	ja     df <pc_range_ok+0x1c>
+  d1:	mov    eax,edx
+  d3:	sub    eax,ecx
+  d5:	cmp    eax,DWORD PTR [esp+0x8]
+  d9:	setae  al
+  dc:	movzx  eax,al
+  df:	ret    
+
+000000e0 <pc_is_aligned>:
+  e0:	mov    eax,DWORD PTR [esp+0x8]
+  e4:	xor    edx,edx
+  e6:	test   eax,eax
+  e8:	je     f9 <pc_is_aligned+0x19>
+  ea:	lea    edx,[eax-0x1]
+  ed:	or     eax,DWORD PTR [esp+0x4]
+  f1:	test   edx,eax
+  f3:	sete   dl
+  f6:	movzx  edx,dl
+  f9:	mov    eax,edx
+  fb:	ret    
+
+000000fc <pc_mix32>:
+  fc:	mov    edx,DWORD PTR [esp+0x4]
+ 100:	mov    eax,edx
+ 102:	shr    eax,0xb
+ 105:	xor    eax,edx
+ 107:	imul   eax,eax,0x11dd533d
+ 10d:	mov    edx,eax
+ 10f:	shl    edx,0x7
+ 112:	xor    edx,eax
+ 114:	imul   edx,edx,0x19b8c901
+ 11a:	mov    eax,edx
+ 11c:	shr    eax,0x10
+ 11f:	xor    eax,edx
+ 121:	ret    
+
+00000122 <pc_hash_init>:
+ 122:	mov    eax,DWORD PTR [esp+0x4]
+ 126:	mov    DWORD PTR [eax],0xc76f3791
+ 12c:	mov    DWORD PTR [eax+0x4],0xf60160ed
+ 133:	mov    DWORD PTR [eax+0x8],0x0
+ 13a:	ret    
+
+0000013b <pc_hash_update>:
+ 13b:	push   ebp
+ 13c:	push   edi
+ 13d:	push   esi
+ 13e:	push   ebx
+ 13f:	mov    eax,DWORD PTR [esp+0x14]
+ 143:	mov    esi,DWORD PTR [esp+0x1c]
+ 147:	mov    ecx,DWORD PTR [esp+0x18]
+ 14b:	mov    ebp,DWORD PTR [eax]
+ 14d:	mov    edx,DWORD PTR [eax+0x4]
+ 150:	lea    edi,[ecx+esi*1]
+ 153:	cmp    ecx,edi
+ 155:	je     16d <pc_hash_update+0x32>
+ 157:	movzx  ebx,BYTE PTR [ecx]
+ 15a:	inc    ecx
+ 15b:	xor    ebx,ebp
+ 15d:	rol    ebx,0x5
+ 160:	imul   ebp,ebx,0x887bf233
+ 166:	add    edx,ebp
+ 168:	rol    edx,0x9
+ 16b:	jmp    153 <pc_hash_update+0x18>
+ 16d:	add    DWORD PTR [eax+0x8],esi
+ 170:	mov    DWORD PTR [eax],ebp
+ 172:	mov    DWORD PTR [eax+0x4],edx
+ 175:	pop    ebx
+ 176:	pop    esi
+ 177:	pop    edi
+ 178:	pop    ebp
+ 179:	ret    
+
+0000017a <pc_hash_final>:
+ 17a:	mov    edx,DWORD PTR [esp+0x4]
+ 17e:	mov    eax,DWORD PTR [edx]
+ 180:	xor    eax,DWORD PTR [edx+0x8]
+ 183:	add    eax,DWORD PTR [edx+0x4]
+ 186:	mov    DWORD PTR [esp+0x4],eax
+ 18a:	jmp    fc <pc_mix32>
+
+0000018f <pc_sum32>:
+ 18f:	push   ebx
+ 190:	mov    edx,DWORD PTR [esp+0x8]
+ 194:	mov    ecx,DWORD PTR [esp+0xc]
+ 198:	mov    eax,DWORD PTR [esp+0x10]
+ 19c:	add    ecx,edx
+ 19e:	cmp    edx,ecx
+ 1a0:	je     1ad <pc_sum32+0x1e>
+ 1a2:	movzx  ebx,BYTE PTR [edx]
+ 1a5:	rol    eax,0x3
+ 1a8:	inc    edx
+ 1a9:	add    eax,ebx
+ 1ab:	jmp    19e <pc_sum32+0xf>
+ 1ad:	pop    ebx
+ 1ae:	ret    
+
+000001af <pc_checksum_buf>:
+ 1af:	xor    DWORD PTR [esp+0xc],0x5dfc7837
+ 1b7:	jmp    18f <pc_sum32>
+
+000001b9 <pc_crc16>:
+ 1b9:	push   esi
+ 1ba:	push   ebx
+ 1bb:	mov    edx,DWORD PTR [esp+0xc]
+ 1bf:	mov    ebx,DWORD PTR [esp+0x10]
+ 1c3:	mov    eax,DWORD PTR [esp+0x14]
+ 1c7:	add    ebx,edx
+ 1c9:	cmp    edx,ebx
+ 1cb:	je     1ed <pc_crc16+0x34>
+ 1cd:	movzx  ecx,BYTE PTR [edx]
+ 1d0:	shl    ecx,0x8
+ 1d3:	xor    eax,ecx
+ 1d5:	mov    ecx,0x8
+ 1da:	mov    esi,eax
+ 1dc:	add    eax,eax
+ 1de:	test   si,si
+ 1e1:	jns    1e7 <pc_crc16+0x2e>
+ 1e3:	xor    ax,0x315b
+ 1e7:	dec    ecx
+ 1e8:	jne    1da <pc_crc16+0x21>
+ 1ea:	inc    edx
+ 1eb:	jmp    1c9 <pc_crc16+0x10>
+ 1ed:	pop    ebx
+ 1ee:	pop    esi
+ 1ef:	ret    
+
+000001f0 <pc_crc8>:
+ 1f0:	push   edi
+ 1f1:	xor    eax,eax
+ 1f3:	push   esi
+ 1f4:	push   ebx
+ 1f5:	mov    edx,DWORD PTR [esp+0x10]
+ 1f9:	mov    ebx,DWORD PTR [esp+0x14]
+ 1fd:	add    ebx,edx
+ 1ff:	cmp    edx,ebx
+ 201:	je     21d <pc_crc8+0x2d>
+ 203:	xor    al,BYTE PTR [edx]
+ 205:	mov    edi,0x8
+ 20a:	mov    esi,eax
+ 20c:	add    eax,eax
+ 20e:	mov    ecx,esi
+ 210:	test   cl,cl
+ 212:	jns    217 <pc_crc8+0x27>
+ 214:	xor    eax,0x7
+ 217:	dec    edi
+ 218:	jne    20a <pc_crc8+0x1a>
+ 21a:	inc    edx
+ 21b:	jmp    1ff <pc_crc8+0xf>
+ 21d:	pop    ebx
+ 21e:	pop    esi
+ 21f:	pop    edi
+ 220:	ret    
+
+00000221 <pc_lfsr_whiten>:
+ 221:	push   edi
+ 222:	push   esi
+ 223:	push   ebx
+ 224:	mov    eax,DWORD PTR [esp+0x10]
+ 228:	mov    ebx,DWORD PTR [esp+0x14]
+ 22c:	mov    dl,BYTE PTR [esp+0x18]
+ 230:	add    ebx,eax
+ 232:	cmp    eax,ebx
+ 234:	je     253 <pc_lfsr_whiten+0x32>
+ 236:	mov    edi,0x8
+ 23b:	mov    esi,edx
+ 23d:	shr    dl,1
+ 23f:	and    esi,0x1
+ 242:	mov    ecx,esi
+ 244:	test   cl,cl
+ 246:	je     24b <pc_lfsr_whiten+0x2a>
+ 248:	xor    edx,0xffffffb8
+ 24b:	dec    edi
+ 24c:	jne    23b <pc_lfsr_whiten+0x1a>
+ 24e:	xor    BYTE PTR [eax],dl
+ 250:	inc    eax
+ 251:	jmp    232 <pc_lfsr_whiten+0x11>
+ 253:	pop    ebx
+ 254:	pop    esi
+ 255:	pop    edi
+ 256:	ret    
+
+00000257 <pc_bytes_equal>:
+ 257:	push   esi
+ 258:	xor    edx,edx
+ 25a:	xor    eax,eax
+ 25c:	push   ebx
+ 25d:	mov    ebx,DWORD PTR [esp+0xc]
+ 261:	cmp    eax,DWORD PTR [esp+0x14]
+ 265:	je     279 <pc_bytes_equal+0x22>
+ 267:	mov    esi,DWORD PTR [esp+0x10]
+ 26b:	mov    cl,BYTE PTR [ebx+eax*1]
+ 26e:	xor    cl,BYTE PTR [esi+eax*1]
+ 271:	inc    eax
+ 272:	movzx  ecx,cl
+ 275:	or     edx,ecx
+ 277:	jmp    261 <pc_bytes_equal+0xa>
+ 279:	xor    eax,eax
+ 27b:	test   edx,edx
+ 27d:	pop    ebx
+ 27e:	pop    esi
+ 27f:	sete   al
+ 282:	ret    
+
+00000283 <pc_release>:
+ 283:	ret    
+
+00000284 <pc_check_all>:
+ 284:	or     DWORD PTR [esp+0xc],0x1
+ 289:	jmp    730 <pc_validate>
+
+0000028e <pc_lock_once>:
+ 28e:	cmp    DWORD PTR ds:0xb24,0x0
+ 295:	je     2ad <pc_lock_once+0x1f>
+ 297:	sub    esp,0x18
+ 29a:	push   0x980
+ 29f:	call   13 <pc_log>
+ 2a4:	mov    eax,0x108
+ 2a9:	add    esp,0x1c
+ 2ac:	ret    
+ 2ad:	mov    DWORD PTR ds:0xb24,0x1
+ 2b7:	xor    eax,eax
+ 2b9:	ret    
+
+000002ba <pc_check_magic>:
+ 2ba:	sub    esp,0xc
+ 2bd:	xor    eax,eax
+ 2bf:	mov    edx,DWORD PTR [esp+0x10]
+ 2c3:	cmp    DWORD PTR [edx],0x4c435250
+ 2c9:	je     2e0 <pc_check_magic+0x26>
+ 2cb:	sub    esp,0xc
+ 2ce:	push   0x993
+ 2d3:	call   13 <pc_log>
+ 2d8:	add    esp,0x10
+ 2db:	mov    eax,0x102
+ 2e0:	add    esp,0xc
+ 2e3:	ret    
+
+000002e4 <pc_check_version>:
+ 2e4:	sub    esp,0x18
+ 2e7:	push   DWORD PTR [esp+0x1c]
+ 2eb:	call   a4 <pc_hdr_version>
+ 2f0:	add    esp,0x10
+ 2f3:	xor    edx,edx
+ 2f5:	lea    ecx,[eax-0x2]
+ 2f8:	cmp    cx,0x3
+ 2fc:	jbe    316 <pc_check_version+0x32>
+ 2fe:	movzx  eax,ax
+ 301:	push   edx
+ 302:	push   edx
+ 303:	push   eax
+ 304:	push   0x9a3
+ 309:	call   39 <pc_log_hex>
+ 30e:	add    esp,0x10
+ 311:	mov    edx,0x103
+ 316:	mov    eax,edx
+ 318:	add    esp,0xc
+ 31b:	ret    
+
+0000031c <pc_check_bounds>:
+ 31c:	sub    esp,0x10
+ 31f:	push   DWORD PTR [esp+0x18]
+ 323:	mov    eax,DWORD PTR [esp+0x18]
+ 327:	imul   eax,DWORD PTR [eax+0x8],0xc
+ 32b:	push   eax
+ 32c:	push   0x18
+ 32e:	call   c3 <pc_range_ok>
+ 333:	add    esp,0x10
+ 336:	mov    edx,eax
+ 338:	xor    eax,eax
+ 33a:	test   edx,edx
+ 33c:	jne    353 <pc_check_bounds+0x37>
+ 33e:	sub    esp,0xc
+ 341:	push   0x9b8
+ 346:	call   13 <pc_log>
+ 34b:	add    esp,0x10
+ 34e:	mov    eax,0x104
+ 353:	add    esp,0xc
+ 356:	ret    
+
+00000357 <pc_parse_hdr>:
+ 357:	push   esi
+ 358:	push   ebx
+ 359:	push   ecx
+ 35a:	cmp    DWORD PTR [esp+0x14],0x17
+ 35f:	mov    ebx,DWORD PTR [esp+0x10]
+ 363:	mov    esi,DWORD PTR [esp+0x18]
+ 367:	ja     380 <pc_parse_hdr+0x29>
+ 369:	sub    esp,0xc
+ 36c:	push   0x9d3
+ 371:	call   13 <pc_log>
+ 376:	add    esp,0x10
+ 379:	mov    eax,0x101
+ 37e:	jmp    3d8 <pc_parse_hdr+0x81>
+ 380:	sub    esp,0xc
+ 383:	push   ebx
+ 384:	call   bc <pc_read_u32le>
+ 389:	mov    DWORD PTR [esi],eax
+ 38b:	mov    ax,WORD PTR [ebx+0x4]
+ 38f:	mov    WORD PTR [esi+0x4],ax
+ 393:	mov    ax,WORD PTR [ebx+0x6]
+ 397:	mov    WORD PTR [esi+0x6],ax
+ 39b:	lea    eax,[ebx+0x8]
+ 39e:	mov    DWORD PTR [esp],eax
+ 3a1:	call   bc <pc_read_u32le>
+ 3a6:	mov    DWORD PTR [esi+0x8],eax
+ 3a9:	lea    eax,[ebx+0xc]
+ 3ac:	mov    DWORD PTR [esp],eax
+ 3af:	call   bc <pc_read_u32le>
+ 3b4:	mov    DWORD PTR [esi+0xc],eax
+ 3b7:	lea    eax,[ebx+0x10]
+ 3ba:	add    ebx,0x14
+ 3bd:	mov    DWORD PTR [esp],eax
+ 3c0:	call   bc <pc_read_u32le>
+ 3c5:	mov    DWORD PTR [esi+0x10],eax
+ 3c8:	mov    DWORD PTR [esp],ebx
+ 3cb:	call   bc <pc_read_u32le>
+ 3d0:	add    esp,0x10
+ 3d3:	mov    DWORD PTR [esi+0x14],eax
+ 3d6:	xor    eax,eax
+ 3d8:	pop    edx
+ 3d9:	pop    ebx
+ 3da:	pop    esi
+ 3db:	ret    
+
+000003dc <pc_parse_entry>:
+ 3dc:	push   ebp
+ 3dd:	push   edi
+ 3de:	push   esi
+ 3df:	push   ebx
+ 3e0:	sub    esp,0x10
+ 3e3:	imul   edi,DWORD PTR [esp+0x2c],0xc
+ 3e8:	mov    ebp,DWORD PTR [esp+0x24]
+ 3ec:	mov    esi,DWORD PTR [esp+0x30]
+ 3f0:	push   DWORD PTR [esp+0x28]
+ 3f4:	push   0xc
+ 3f6:	lea    ebx,[edi+0x18]
+ 3f9:	push   ebx
+ 3fa:	call   c3 <pc_range_ok>
+ 3ff:	add    esp,0x10
+ 402:	test   eax,eax
+ 404:	jne    41d <pc_parse_entry+0x41>
+ 406:	sub    esp,0xc
+ 409:	push   0x9e4
+ 40e:	call   13 <pc_log>
+ 413:	add    esp,0x10
+ 416:	mov    eax,0x109
+ 41b:	jmp    44d <pc_parse_entry+0x71>
+ 41d:	sub    esp,0xc
+ 420:	add    ebx,ebp
+ 422:	push   ebx
+ 423:	call   bc <pc_read_u32le>
+ 428:	mov    DWORD PTR [esi],eax
+ 42a:	lea    eax,[ebp+edi*1+0x1c]
+ 42e:	mov    DWORD PTR [esp],eax
+ 431:	call   bc <pc_read_u32le>
+ 436:	mov    DWORD PTR [esi+0x4],eax
+ 439:	lea    eax,[ebp+edi*1+0x20]
+ 43d:	mov    DWORD PTR [esp],eax
+ 440:	call   bc <pc_read_u32le>
+ 445:	add    esp,0x10
+ 448:	mov    DWORD PTR [esi+0x8],eax
+ 44b:	xor    eax,eax
+ 44d:	add    esp,0xc
+ 450:	pop    ebx
+ 451:	pop    esi
+ 452:	pop    edi
+ 453:	pop    ebp
+ 454:	ret    
+
+00000455 <pc_find_entry>:
+ 455:	push   ebx
+ 456:	xor    ebx,ebx
+ 458:	sub    esp,0x8
+ 45b:	cmp    ebx,DWORD PTR [esp+0x14]
+ 45f:	je     481 <pc_find_entry+0x2c>
+ 461:	sub    esp,0xc
+ 464:	imul   eax,ebx,0xc
+ 467:	add    eax,DWORD PTR [esp+0x1c]
+ 46b:	push   eax
+ 46c:	call   bc <pc_read_u32le>
+ 471:	add    esp,0x10
+ 474:	cmp    eax,DWORD PTR [esp+0x18]
+ 478:	jne    47e <pc_find_entry+0x29>
+ 47a:	mov    eax,ebx
+ 47c:	jmp    484 <pc_find_entry+0x2f>
+ 47e:	inc    ebx
+ 47f:	jmp    45b <pc_find_entry+0x6>
+ 481:	or     eax,0xffffffff
+ 484:	add    esp,0x8
+ 487:	pop    ebx
+ 488:	ret    
+
+00000489 <pc_next_tlv>:
+ 489:	push   ebp
+ 48a:	push   edi
+ 48b:	push   esi
+ 48c:	push   ebx
+ 48d:	sub    esp,0x10
+ 490:	mov    eax,DWORD PTR [esp+0x2c]
+ 494:	mov    ebp,DWORD PTR [esp+0x28]
+ 498:	mov    esi,DWORD PTR [esp+0x24]
+ 49c:	mov    edi,DWORD PTR [esp+0x34]
+ 4a0:	mov    ebx,DWORD PTR [eax]
+ 4a2:	push   ebp
+ 4a3:	push   0x2
+ 4a5:	push   ebx
+ 4a6:	call   c3 <pc_range_ok>
+ 4ab:	add    esp,0x10
+ 4ae:	test   eax,eax
+ 4b0:	jne    4b7 <pc_next_tlv+0x2e>
+ 4b2:	or     eax,0xffffffff
+ 4b5:	jmp    4e8 <pc_next_tlv+0x5f>
+ 4b7:	mov    al,BYTE PTR [esi+ebx*1]
+ 4ba:	mov    ecx,DWORD PTR [esp+0x2c]
+ 4be:	mov    BYTE PTR [ecx],al
+ 4c0:	movzx  eax,BYTE PTR [esi+ebx*1+0x1]
+ 4c5:	mov    DWORD PTR [edi],eax
+ 4c7:	push   edx
+ 4c8:	push   ebp
+ 4c9:	push   eax
+ 4ca:	lea    eax,[ebx+0x2]
+ 4cd:	push   eax
+ 4ce:	call   c3 <pc_range_ok>
+ 4d3:	add    esp,0x10
+ 4d6:	test   eax,eax
+ 4d8:	je     4b2 <pc_next_tlv+0x29>
+ 4da:	mov    eax,DWORD PTR [edi]
+ 4dc:	mov    edx,DWORD PTR [esp+0x28]
+ 4e0:	lea    eax,[ebx+eax*1+0x2]
+ 4e4:	mov    DWORD PTR [edx],eax
+ 4e6:	xor    eax,eax
+ 4e8:	add    esp,0xc
+ 4eb:	pop    ebx
+ 4ec:	pop    esi
+ 4ed:	pop    edi
+ 4ee:	pop    ebp
+ 4ef:	ret    
+
+000004f0 <pc_sm_reset>:
+ 4f0:	mov    eax,DWORD PTR [esp+0x4]
+ 4f4:	mov    DWORD PTR [eax],0x0
+ 4fa:	mov    DWORD PTR [eax+0x4],0x0
+ 501:	ret    
+
+00000502 <pc_sm_step>:
+ 502:	mov    eax,DWORD PTR [esp+0x4]
+ 506:	mov    edx,DWORD PTR [esp+0x8]
+ 50a:	mov    ecx,DWORD PTR [eax]
+ 50c:	cmp    ecx,0x1
+ 50f:	je     526 <pc_sm_step+0x24>
+ 511:	cmp    ecx,0x2
+ 514:	je     547 <pc_sm_step+0x45>
+ 516:	test   ecx,ecx
+ 518:	jne    55c <pc_sm_step+0x5a>
+ 51a:	dec    dl
+ 51c:	jne    55c <pc_sm_step+0x5a>
+ 51e:	mov    DWORD PTR [eax],0x1
+ 524:	jmp    55c <pc_sm_step+0x5a>
+ 526:	cmp    dl,0x2
+ 529:	jne    533 <pc_sm_step+0x31>
+ 52b:	mov    DWORD PTR [eax],0x2
+ 531:	jmp    55c <pc_sm_step+0x5a>
+ 533:	test   dl,dl
+ 535:	jne    53f <pc_sm_step+0x3d>
+ 537:	mov    DWORD PTR [eax],0x0
+ 53d:	jmp    55c <pc_sm_step+0x5a>
+ 53f:	mov    DWORD PTR [eax],0x4
+ 545:	jmp    55c <pc_sm_step+0x5a>
+ 547:	cmp    dl,0x3
+ 54a:	jne    554 <pc_sm_step+0x52>
+ 54c:	mov    DWORD PTR [eax],0x3
+ 552:	jmp    55c <pc_sm_step+0x5a>
+ 554:	cmp    dl,0x2
+ 557:	jne    53f <pc_sm_step+0x3d>
+ 559:	inc    DWORD PTR [eax+0x4]
+ 55c:	mov    eax,DWORD PTR [eax]
+ 55e:	ret    
+
+0000055f <pc_sm_run>:
+ 55f:	push   edi
+ 560:	push   esi
+ 561:	push   ebx
+ 562:	mov    esi,DWORD PTR [esp+0x10]
+ 566:	sub    esp,0xc
+ 569:	push   esi
+ 56a:	call   4f0 <pc_sm_reset>
+ 56f:	mov    ebx,DWORD PTR [esp+0x24]
+ 573:	mov    edi,DWORD PTR [esp+0x28]
+ 577:	add    esp,0x10
+ 57a:	add    edi,ebx
+ 57c:	cmp    ebx,edi
+ 57e:	je     5ad <pc_sm_run+0x4e>
+ 580:	push   eax
+ 581:	inc    ebx
+ 582:	push   eax
+ 583:	movzx  eax,BYTE PTR [ebx-0x1]
+ 587:	push   eax
+ 588:	push   esi
+ 589:	call   502 <pc_sm_step>
+ 58e:	add    esp,0x10
+ 591:	cmp    eax,0x4
+ 594:	jne    57c <pc_sm_run+0x1d>
+ 596:	sub    esp,0xc
+ 599:	push   0x9fd
+ 59e:	call   13 <pc_log>
+ 5a3:	add    esp,0x10
+ 5a6:	mov    eax,0x107
+ 5ab:	jmp    5ba <pc_sm_run+0x5b>
+ 5ad:	xor    eax,eax
+ 5af:	mov    edx,0x107
+ 5b4:	cmp    DWORD PTR [esi],0x3
+ 5b7:	cmovne eax,edx
+ 5ba:	pop    ebx
+ 5bb:	pop    esi
+ 5bc:	pop    edi
+ 5bd:	ret    
+
+000005be <pc_crc_verify>:
+ 5be:	sub    esp,0x10
+ 5c1:	push   0xbc15
+ 5c6:	push   DWORD PTR [esp+0x1c]
+ 5ca:	push   DWORD PTR [esp+0x1c]
+ 5ce:	call   1b9 <pc_crc16>
+ 5d3:	add    esp,0x10
+ 5d6:	movzx  edx,ax
+ 5d9:	xor    eax,eax
+ 5db:	cmp    edx,DWORD PTR [esp+0x18]
+ 5df:	je     5f6 <pc_crc_verify+0x38>
+ 5e1:	sub    esp,0xc
+ 5e4:	push   0xa10
+ 5e9:	call   13 <pc_log>
+ 5ee:	add    esp,0x10
+ 5f1:	mov    eax,0x105
+ 5f6:	add    esp,0xc
+ 5f9:	ret    
+
+000005fa <pc_digest_verify>:
+ 5fa:	push   ebx
+ 5fb:	sub    esp,0x24
+ 5fe:	lea    ebx,[esp+0x10]
+ 602:	push   ebx
+ 603:	call   122 <pc_hash_init>
+ 608:	add    esp,0xc
+ 60b:	push   DWORD PTR [esp+0x28]
+ 60f:	push   DWORD PTR [esp+0x28]
+ 613:	push   ebx
+ 614:	call   13b <pc_hash_update>
+ 619:	mov    DWORD PTR [esp],ebx
+ 61c:	call   17a <pc_hash_final>
+ 621:	mov    DWORD PTR [esp+0x10],eax
+ 625:	add    esp,0xc
+ 628:	push   0x4
+ 62a:	push   DWORD PTR [esp+0x30]
+ 62e:	lea    eax,[esp+0xc]
+ 632:	push   eax
+ 633:	call   257 <pc_bytes_equal>
+ 638:	add    esp,0x10
+ 63b:	mov    edx,eax
+ 63d:	xor    eax,eax
+ 63f:	test   edx,edx
+ 641:	jne    658 <pc_digest_verify+0x5e>
+ 643:	sub    esp,0xc
+ 646:	push   0xa1d
+ 64b:	call   13 <pc_log>
+ 650:	add    esp,0x10
+ 653:	mov    eax,0x106
+ 658:	add    esp,0x18
+ 65b:	pop    ebx
+ 65c:	ret    
+
+0000065d <pc_load_payload>:
+ 65d:	push   edi
+ 65e:	push   esi
+ 65f:	push   ebx
+ 660:	sub    esp,0x10
+ 663:	mov    edi,DWORD PTR [esp+0x24]
+ 667:	mov    esi,DWORD PTR [esp+0x20]
+ 66b:	mov    ebx,DWORD PTR [esp+0x28]
+ 66f:	mov    eax,DWORD PTR [esp+0x2c]
+ 673:	cmp    DWORD PTR [edi+0xc],eax
+ 676:	jbe    68f <pc_load_payload+0x32>
+ 678:	sub    esp,0xc
+ 67b:	push   0xa2d
+ 680:	call   13 <pc_log>
+ 685:	add    esp,0x10
+ 688:	mov    eax,0x10a
+ 68d:	jmp    6da <pc_load_payload+0x7d>
+ 68f:	push   edx
+ 690:	push   edx
+ 691:	push   0x4
+ 693:	push   ebx
+ 694:	call   e0 <pc_is_aligned>
+ 699:	add    esp,0x10
+ 69c:	mov    edx,eax
+ 69e:	mov    eax,0x109
+ 6a3:	test   edx,edx
+ 6a5:	je     6da <pc_load_payload+0x7d>
+ 6a7:	xor    eax,eax
+ 6a9:	mov    edx,DWORD PTR [edi+0xc]
+ 6ac:	cmp    edx,eax
+ 6ae:	jbe    6ba <pc_load_payload+0x5d>
+ 6b0:	mov    dl,BYTE PTR [esi+eax*1+0x18]
+ 6b4:	mov    BYTE PTR [ebx+eax*1],dl
+ 6b7:	inc    eax
+ 6b8:	jmp    6a9 <pc_load_payload+0x4c>
+ 6ba:	xor    eax,eax
+ 6bc:	test   BYTE PTR [edi+0x6],0x2
+ 6c0:	je     6da <pc_load_payload+0x7d>
+ 6c2:	mov    DWORD PTR [esp+0xc],eax
+ 6c6:	push   eax
+ 6c7:	push   0x85
+ 6cc:	push   edx
+ 6cd:	push   ebx
+ 6ce:	call   221 <pc_lfsr_whiten>
+ 6d3:	mov    eax,DWORD PTR [esp+0x1c]
+ 6d7:	add    esp,0x10
+ 6da:	add    esp,0x10
+ 6dd:	pop    ebx
+ 6de:	pop    esi
+ 6df:	pop    edi
+ 6e0:	ret    
+
+000006e1 <pc_status_text>:
+ 6e1:	mov    edx,DWORD PTR [esp+0x4]
+ 6e5:	mov    eax,0xa63
+ 6ea:	cmp    edx,0x102
+ 6f0:	je     72f <pc_status_text+0x4e>
+ 6f2:	jg     70f <pc_status_text+0x2e>
+ 6f4:	mov    eax,0xa4f
+ 6f9:	test   edx,edx
+ 6fb:	je     72f <pc_status_text+0x4e>
+ 6fd:	cmp    edx,0x101
+ 703:	mov    eax,0xa94
+ 708:	mov    edx,0xa52
+ 70d:	jmp    72c <pc_status_text+0x4b>
+ 70f:	mov    eax,0xa72
+ 714:	cmp    edx,0x103
+ 71a:	je     72f <pc_status_text+0x4e>
+ 71c:	cmp    edx,0x105
+ 722:	mov    eax,0xa94
+ 727:	mov    edx,0xa83
+ 72c:	cmove  eax,edx
+ 72f:	ret    
+
+00000730 <pc_validate>:
+ 730:	push   ebp
+ 731:	push   edi
+ 732:	push   esi
+ 733:	push   ebx
+ 734:	sub    esp,0x30
+ 737:	mov    esi,DWORD PTR [esp+0x44]
+ 73b:	mov    ebp,DWORD PTR [esp+0x48]
+ 73f:	lea    edi,[esp+0xc]
+ 743:	push   edi
+ 744:	push   ebp
+ 745:	push   esi
+ 746:	call   357 <pc_parse_hdr>
+ 74b:	add    esp,0x10
+ 74e:	mov    ebx,eax
+ 750:	test   eax,eax
+ 752:	jne    7be <pc_validate+0x8e>
+ 754:	sub    esp,0xc
+ 757:	push   edi
+ 758:	call   2ba <pc_check_magic>
+ 75d:	add    esp,0x10
+ 760:	mov    ebx,eax
+ 762:	test   eax,eax
+ 764:	jne    7be <pc_validate+0x8e>
+ 766:	sub    esp,0xc
+ 769:	push   edi
+ 76a:	call   2e4 <pc_check_version>
+ 76f:	add    esp,0x10
+ 772:	mov    ebx,eax
+ 774:	test   eax,eax
+ 776:	jne    7be <pc_validate+0x8e>
+ 778:	push   edx
+ 779:	push   edx
+ 77a:	push   ebp
+ 77b:	push   edi
+ 77c:	call   31c <pc_check_bounds>
+ 781:	add    esp,0x10
+ 784:	mov    ebx,eax
+ 786:	test   eax,eax
+ 788:	jne    7be <pc_validate+0x8e>
+ 78a:	test   BYTE PTR [esp+0x48],0x1
+ 78f:	jne    7a3 <pc_validate+0x73>
+ 791:	sub    esp,0xc
+ 794:	push   0xaa3
+ 799:	call   13 <pc_log>
+ 79e:	add    esp,0x10
+ 7a1:	jmp    7be <pc_validate+0x8e>
+ 7a3:	add    esi,0x18
+ 7a6:	push   eax
+ 7a7:	push   DWORD PTR [esp+0x20]
+ 7ab:	push   DWORD PTR [esp+0x1c]
+ 7af:	push   esi
+ 7b0:	call   5be <pc_crc_verify>
+ 7b5:	add    esp,0x10
+ 7b8:	test   eax,eax
+ 7ba:	je     791 <pc_validate+0x61>
+ 7bc:	mov    ebx,eax
+ 7be:	add    esp,0x2c
+ 7c1:	mov    eax,ebx
+ 7c3:	pop    ebx
+ 7c4:	pop    esi
+ 7c5:	pop    edi
+ 7c6:	pop    ebp
+ 7c7:	ret    
+
+000007c8 <pc_process>:
+ 7c8:	push   ebp
+ 7c9:	push   edi
+ 7ca:	push   esi
+ 7cb:	push   ebx
+ 7cc:	sub    esp,0x7c
+ 7cf:	mov    DWORD PTR [esp+0x1c],0x18
+ 7d7:	mov    ebx,DWORD PTR [esp+0x90]
+ 7de:	mov    edi,DWORD PTR [esp+0x94]
+ 7e5:	call   28e <pc_lock_once>
+ 7ea:	mov    ebp,eax
+ 7ec:	test   eax,eax
+ 7ee:	jne    929 <pc_process+0x161>
+ 7f4:	push   ebp
+ 7f5:	push   0x0
+ 7f7:	push   edi
+ 7f8:	push   ebx
+ 7f9:	call   284 <pc_check_all>
+ 7fe:	add    esp,0x10
+ 801:	mov    ebp,eax
+ 803:	test   eax,eax
+ 805:	je     81d <pc_process+0x55>
+ 807:	sub    esp,0xc
+ 80a:	push   eax
+ 80b:	call   6e1 <pc_status_text>
+ 810:	mov    DWORD PTR [esp],eax
+ 813:	call   13 <pc_log>
+ 818:	jmp    926 <pc_process+0x15e>
+ 81d:	push   esi
+ 81e:	lea    esi,[ebx+0x10]
+ 821:	lea    ebp,[esp+0x3c]
+ 825:	push   ebp
+ 826:	push   edi
+ 827:	push   ebx
+ 828:	call   357 <pc_parse_hdr>
+ 82d:	mov    DWORD PTR [esp],esi
+ 830:	call   96 <pc_ref_tbl>
+ 835:	mov    DWORD PTR [esp],ebp
+ 838:	mov    DWORD PTR [esp+0x1c],eax
+ 83c:	call   ac <pc_hdr_count>
+ 841:	add    esp,0xc
+ 844:	push   0x7
+ 846:	push   eax
+ 847:	mov    edx,DWORD PTR [esp+0x18]
+ 84b:	push   edx
+ 84c:	call   455 <pc_find_entry>
+ 851:	add    esp,0x10
+ 854:	test   eax,eax
+ 856:	js     868 <pc_process+0xa0>
+ 858:	lea    edx,[esp+0x2c]
+ 85c:	push   edx
+ 85d:	push   eax
+ 85e:	push   edi
+ 85f:	push   ebx
+ 860:	call   3dc <pc_parse_entry>
+ 865:	add    esp,0x10
+ 868:	sub    esp,0xc
+ 86b:	push   esi
+ 86c:	call   8f <pc_ref_hdr>
+ 871:	add    esp,0xc
+ 874:	push   0x1
+ 876:	push   0x8
+ 878:	push   eax
+ 879:	call   1af <pc_checksum_buf>
+ 87e:	mov    esi,eax
+ 880:	add    esp,0x10
+ 883:	sub    esp,0xc
+ 886:	lea    eax,[esp+0x2c]
+ 88a:	push   eax
+ 88b:	lea    eax,[esp+0x2b]
+ 88f:	push   eax
+ 890:	lea    eax,[esp+0x30]
+ 894:	push   eax
+ 895:	push   edi
+ 896:	push   ebx
+ 897:	call   489 <pc_next_tlv>
+ 89c:	add    esp,0x20
+ 89f:	test   eax,eax
+ 8a1:	jne    8bf <pc_process+0xf7>
+ 8a3:	mov    edx,DWORD PTR [esp+0x20]
+ 8a7:	mov    eax,ebx
+ 8a9:	push   ecx
+ 8aa:	push   ecx
+ 8ab:	sub    eax,edx
+ 8ad:	push   edx
+ 8ae:	add    eax,DWORD PTR [esp+0x28]
+ 8b2:	push   eax
+ 8b3:	call   1f0 <pc_crc8>
+ 8b8:	movzx  eax,al
+ 8bb:	add    esi,eax
+ 8bd:	jmp    880 <pc_process+0xb8>
+ 8bf:	push   0x20
+ 8c1:	lea    edi,[esp+0x54]
+ 8c5:	push   edi
+ 8c6:	push   ebp
+ 8c7:	push   ebx
+ 8c8:	call   65d <pc_load_payload>
+ 8cd:	add    esp,0x10
+ 8d0:	mov    ebp,eax
+ 8d2:	test   eax,eax
+ 8d4:	jne    904 <pc_process+0x13c>
+ 8d6:	lea    eax,[ebx+0x14]
+ 8d9:	push   edx
+ 8da:	push   eax
+ 8db:	push   DWORD PTR [esp+0x4c]
+ 8df:	push   edi
+ 8e0:	call   5fa <pc_digest_verify>
+ 8e5:	add    esp,0x10
+ 8e8:	mov    ebp,eax
+ 8ea:	test   eax,eax
+ 8ec:	jne    904 <pc_process+0x13c>
+ 8ee:	add    ebx,0x18
+ 8f1:	push   eax
+ 8f2:	push   0x4
+ 8f4:	push   ebx
+ 8f5:	lea    eax,[esp+0x30]
+ 8f9:	push   eax
+ 8fa:	call   55f <pc_sm_run>
+ 8ff:	add    esp,0x10
+ 902:	mov    ebp,eax
+ 904:	sub    esp,0xc
+ 907:	push   edi
+ 908:	call   283 <pc_release>
+ 90d:	add    esp,0x10
+ 910:	test   ebp,ebp
+ 912:	jne    929 <pc_process+0x161>
+ 914:	sub    esp,0xc
+ 917:	and    esi,0x7f
+ 91a:	push   0xab5
+ 91f:	mov    ebp,esi
+ 921:	call   13 <pc_log>
+ 926:	add    esp,0x10
+ 929:	add    esp,0x7c
+ 92c:	mov    eax,ebp
+ 92e:	pop    ebx
+ 92f:	pop    esi
+ 930:	pop    edi
+ 931:	pop    ebp
+ 932:	ret    

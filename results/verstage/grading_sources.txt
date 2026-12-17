@@ -1,0 +1,33 @@
+Grading sources for verstage.bin (relm, coreboot-24d330a, Google_Relm.7287.370.0)
+Checkouts are read-only reference copies (partial/sparse clones, nothing built or run), located at
+<local scratch folder>\src\{cb,vb}
+
+coreboot (verstage glue: vboot1/vboot_wrapper.c, vboot_common.c, memcmp/memset/memcpy)
+  repo:    https://chromium.googlesource.com/chromiumos/third_party/coreboot
+  branch:  firmware-strago-7287.B
+  HEAD:    24d330ae83aac7cb2472fd6f51b9888d818593b7
+  dates:   author 2017-07-15 00:30:41 +0000, commit 2017-07-21 14:15:32 +0000
+  subject: Revert "Revert "soc/intel/braswell: Put SERIRQ in quiet mode""
+  checked-out paths (sparse cone):
+    src/arch/x86/lib
+    src/console
+    src/drivers/pc80
+    src/include
+    src/lib
+    src/mainboard/google/relm
+    src/soc/intel/braswell
+    src/vendorcode/google/chromeos
+  note: core.protectNTFS=false set locally to allow checkout on Windows.
+
+vboot_reference (vboot_fw.a firmware library)
+  repo:    https://chromium.googlesource.com/chromiumos/platform/vboot_reference
+  branch:  firmware-strago-7287.B
+  HEAD:    a0206634baea037a4958986d72e66231eef8769d
+  dates:   author 2015-07-20 20:01:34 -0700, commit 2015-07-21 06:07:18 +0000
+  subject: crossystem: Add Skylake PCH GPIO controller ID
+  why this commit: branch tip throughout 2015-07-21 .. 2019-06-18, so any Aug 2017 branch build used it
+                   (unless the ChromeOS manifest pinned otherwise; not checked). firmware/ is identical to f843871c.
+  checked-out paths (sparse cone):
+    firmware
+
+Additional files fetched during grading are listed below as they are added.

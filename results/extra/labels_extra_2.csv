@@ -1,0 +1,3 @@
+address,name_guess,purpose,confidence,evidence_type,evidence,model
+0x32bc,resolve_relative_pointer,Returns its pointer argument plus the offset value stored at that pointer,medium,structure,7-byte leaf: mov eax [esp+4]; add eax [eax]; ret; self-relative offset,sonnet-5.5-medium
+0x3b69,unknown,Returns 8 if dword at struct offset 0x24 is below 2 else 0,low,structure,15-byte leaf: cmp [eax+0x24] 2; sbb eax eax; and eax 8; ret; no strings or callees,sonnet-5.5-medium

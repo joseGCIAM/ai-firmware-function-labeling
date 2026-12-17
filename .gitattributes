@@ -1,0 +1,7 @@
+# Frozen files must stay byte-for-byte identical, so Git never converts their line endings.
+results/** -text
+control/** -text
+SHA256SUMS -text
+*.bin binary
+*.elf binary
+*.png binary

@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__ghidra__get_*",
+      "mcp__ghidra__list_*",
+      "mcp__ghidra__decompile_*",
+      "mcp__ghidra__disassemble_function",
+      "mcp__ghidra__search_functions_by_name",
+      "mcp__ghidra__read_memory",
+      "mcp__ghidra__rename_*",
+      "mcp__ghidra__set_*",
+      "WebSearch"
+    ]
+  }
+}

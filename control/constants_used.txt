@@ -1,0 +1,9 @@
+mix_mul1         0x11dd533d
+mix_mul2         0x19b8c901
+hash_seed_a      0xc76f3791
+hash_seed_b      0xf60160ed
+hash_update_mul  0x887bf233
+checksum_xor     0x5dfc7837
+crc16_poly       0x315b
+crc16_init       0xbc15
+whiten_seed      0x85

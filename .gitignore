@@ -1,0 +1,18 @@
+# Firmware and dumps never go in this repo (serial number, device secrets).
+*.rom
+relm*.bin
+/verstage.bin
+stages/
+
+# Ghidra projects
+*.gpr
+*.rep/
+*.lock
+*.lock~
+
+# Local environment
+venv/
+.venv/
+__pycache__/
+*.pyc
+.claude/

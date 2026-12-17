@@ -1,0 +1,42 @@
+address,name_guess,purpose,confidence,evidence_type,evidence,model
+0x00000000,run_process_on_embedded_blob,Calls process_container 7c8 on a 0x40-byte buffer at 0x940 (not a string),medium,callgraph,no callers; sole call to 7c8 with ptr 0x940 and len 0x40; likely entry/start,sonnet-5.5-medium
+0x00000013,log_append_string,Appends NUL-terminated string into 64-byte ring buffer at 0xae0 using index at 0xb20,high,structure,loop copies bytes with idx&0x3f; 13 callers across binary,sonnet-5.5-medium
+0x00000039,log_append_string_hex32,Appends a string then 8 lowercase hex digits of a 32-bit value to ring buffer,high,structure,calls 13; nibble to ascii via +0x30 or +0x57 ('W'); index += 8,sonnet-5.5-medium
+0x0000008f,resolve_relative_offset_a,Returns pointer plus the int stored at that pointer (self-relative offset),medium,structure,return p + *p; one caller 7c8,sonnet-5.5-medium
+0x00000096,resolve_relative_offset_b,Returns pointer plus the int stored at that pointer (self-relative offset),medium,structure,identical body to 8f; likely table-specific accessor,sonnet-5.5-medium
+0x0000009d,resolve_relative_offset_c,Returns pointer plus the int stored at that pointer (self-relative offset),medium,structure,identical body to 8f and 96,sonnet-5.5-medium
+0x000000a4,get_field_offset_4,Returns dword at struct offset 4,medium,structure,return *(p+4),sonnet-5.5-medium
+0x000000ac,get_field_offset_8,Returns dword at struct offset 8,medium,structure,return *(p+8),sonnet-5.5-medium
+0x000000b4,read_u16,Returns 16-bit value at pointer,medium,structure,return *(u16*)p,sonnet-5.5-medium
+0x000000bc,read_u32,Returns 32-bit value at pointer,medium,structure,return *(u32*)p,sonnet-5.5-medium
+0x000000c3,range_check_in_bounds,Returns true if offset+length fits within limit without overflow,medium,structure,a<=c && b<=c-a,sonnet-5.5-medium
+0x000000e0,is_aligned_pow2,Returns true if b is nonzero power of two and a is a multiple of b,medium,structure,b!=0 && ((b-1)&(a|b))==0,sonnet-5.5-medium
+0x000000fc,hash32_mix_int,Integer hash/mixer for a 32-bit value using shifts and multiplies,medium,constants,xorshift 11 then multiplies 0x11dd533d and 0x19b8c901 then xor shift 16,sonnet-5.5-medium
+0x00000122,hash_state_init,Initializes 3-dword hash state with two constant seeds and zero length,medium,constants,seeds 0xc76f3791 and 0xf60160ed; third field is byte count,sonnet-5.5-medium
+0x0000013b,hash_state_update_bytes,Feeds bytes into 64-bit-ish rolling hash state and adds length,medium,structure,rotate-xor-multiply loop on state[0] and state[1]; state[2]+=len; pairs with 122,sonnet-5.5-medium
+0x0000017a,hash32_mix_int_wrapper,Thin wrapper that forwards to FUN_000000fc,medium,callgraph,only calls 0xfc with register args,sonnet-5.5-medium
+0x0000018f,rotating_sum_hash,Computes rolling hash over bytes with rotate-left 3 then add per byte and seed,high,structure,(h<<3|h>>29)+byte loop; returns hash,sonnet-5.5-medium
+0x000001af,rotating_sum_hash_wrapper,Thin wrapper that forwards to FUN_0000018f,medium,callgraph,only calls 18f with register args,sonnet-5.5-medium
+0x000001b9,crc16_msb_first,Bitwise MSB-first CRC-16 over a buffer with polynomial 0x315b,medium,constants,poly 0x315b with 8 shift iterations per byte; result likely in register,sonnet-5.5-medium
+0x000001f0,crc8_poly07,Bitwise CRC-8 over a buffer with polynomial 0x07 and init 0,high,constants,xor 7 on msb carry; 8 iterations per byte; init 0,sonnet-5.5-medium
+0x00000221,lfsr_xor_scramble_buffer,XORs each byte of a buffer in place with an 8-bit LFSR keystream seeded by a param,medium,constants,Galois LFSR taps 0xb8 stepped 8 times per byte then xor into data,sonnet-5.5-medium
+0x00000257,ct_memcmp_equal,Constant-time equality compare of two buffers returning true if equal,high,structure,ORs xor of all byte pairs with no early exit,sonnet-5.5-medium
+0x00000283,nop_stub,Empty function that returns immediately,high,structure,body is just return,sonnet-5.5-medium
+0x00000284,call_fun_730_wrapper,Thin wrapper that forwards to FUN_00000730,medium,callgraph,only calls 730 with register args,sonnet-5.5-medium
+0x0000028e,acquire_lock_once,Sets a global busy flag or logs lock already taken and returns error 0x108,high,string,string 'lock already taken' at 0x980; flag at 0xb24; non-reentrant,sonnet-5.5-medium
+0x000002ba,check_header_magic,Validates first dword equals 0x4c435250 else logs bad magic and returns 0x102,high,string,string 'bad magic value'; constant spells PRCL in little-endian bytes,sonnet-5.5-medium
+0x000002e4,check_header_version,Accepts version field in range 2 to 5 else logs unsupported version and returns 0x103,high,string,string 'unsupported version '; calls 39 to log value; field via a4,sonnet-5.5-medium
+0x0000031c,check_entry_table_fits,Checks 0x18 header plus count*12 entries fits in buffer else returns 0x104,high,string,string 'entry table exceeds buffer'; uses range check c3 and count at +8,sonnet-5.5-medium
+0x00000357,parse_header,Copies 24-byte header fields into output struct after length check else returns 0x101,high,string,string 'header too short'; min size 0x18; reads fields via bc,sonnet-5.5-medium
+0x000003dc,parse_entry,Reads one 12-byte table entry at 0x18 plus idx*12 into output else returns 0x109,high,string,string 'entry index out of range'; stride 0xc; three dwords,sonnet-5.5-medium
+0x00000455,find_entry_index_by_id,Linear search of 12-byte-stride table for entry whose first dword equals id; returns index or -1,high,structure,loop stride 0xc compares dword via bc; returns -1 when count reached,sonnet-5.5-medium
+0x00000489,read_tlv_field,Reads a type byte and length byte then bounds-checks value and advances cursor; -1 on failure,medium,structure,two range checks via c3; cursor += 2+len; type/len are single bytes,sonnet-5.5-medium
+0x000004f0,fsm_init,Zeroes a two-dword state machine context,medium,structure,sets state and counter to 0; used before fsm run in 55f,sonnet-5.5-medium
+0x00000502,fsm_step,Advances a small state machine by one input byte with states 0-4 where 4 is error,medium,structure,0->1 on 1; 1->2 on 2 or 1->0 on 0; 2->3 on 3 and counts 2s; else 4,sonnet-5.5-medium
+0x0000055f,fsm_run_validate_sequence,Runs state machine over a byte sequence and requires final state 3 else returns 0x107,high,string,string 'invalid transition' on error state; ok only if state==3,sonnet-5.5-medium
+0x000005be,verify_crc16,Computes CRC-16 over buffer with init 0xbc15 and compares to expected else returns 0x105,high,string,string 'crc mismatch'; calls 1b9; compares low 16 bits,sonnet-5.5-medium
+0x000005fa,verify_digest32,Hashes buffer with init/update/finalize and constant-time compares 4 bytes else returns 0x106,high,string,string 'digest mismatch'; calls 122 13b 17a and 257,sonnet-5.5-medium
+0x0000065d,extract_payload_to_dest,Copies entry payload to aligned destination and optionally descrambles with LFSR seed 0x85,high,string,string 'payload too large for destination' 0x10a; flag bit 2 at entry+6 triggers 221,sonnet-5.5-medium
+0x000006e1,status_code_to_message,Maps status code to message string pointer with fallback to unknown status,high,string,codes 0 and 0x101 0x102 0x103 0x105 map to strings; others fall to 'unknown status'; 0x104 and 0x106+ not handled,sonnet-5.5-medium
+0x00000730,validate_container,Parses header then checks magic and version and table bounds and optionally CRC then logs validation passed,high,string,string 'validation passed' 0xaa3; chains 357 2ba 2e4 31c 5be; flag bit 1 enables crc,sonnet-5.5-medium
+0x000007c8,process_container,Top-level routine: takes lock then validates container then locates entry id 7 then checksums TLVs then extracts payload and verifies digest and runs state machine then logs processing complete,high,string,string 'processing complete' 0xab5; calls lock 28e and validate 284 and 455 489 65d 5fa 55f; errors logged via 6e1,sonnet-5.5-medium
